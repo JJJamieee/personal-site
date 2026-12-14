@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { zhTw } from '../i18n/zh-tw';
+---
+
+<BaseLayout title={zhTw.site.title} description={zhTw.site.description}>
+  <section class="space-y-4">
+    <h1 class="text-3xl font-bold tracking-tight">{zhTw.foundation.heading}</h1>
+    <p class="text-[var(--color-text-muted)]">{zhTw.foundation.status}</p>
+  </section>
+</BaseLayout>
