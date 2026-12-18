@@ -157,6 +157,7 @@ flowchart LR
 ---
 
 ## 6. 暫時擱置（Parking Lot）
+- **升級 TypeScript 至 7.1+**：目前因 `astro check` 尚未支援 TypeScript 7.0 而暫時鎖定 `typescript@^6`；待 Astro 官方穩定支援 TypeScript 7.1+ 後再進行升級。
 - **工具鏈升級至 `mise.toml`**：若未來此 repo 需要統一鎖定多種非 Node 工具（例如 Python、Go、特定 CLI）時，再升級改用 `mise.toml` 管理。
 - **Devcontainer 容器化開發環境**：待專案演進為多服務架構或多人跨 OS 協作時再評估引入。
 - **多語系實作策略**：英文／日文切換 UI，以及未來文章採「同文多譯」或「各語系獨立發文」的最終營運模式。
