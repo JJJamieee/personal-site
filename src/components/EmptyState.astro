@@ -1,0 +1,34 @@
+---
+import { zhTw } from '../i18n/zh-tw';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  actionLabel?: string;
+  actionHref?: string;
+}
+
+const {
+  title = zhTw.emptyState.defaultTitle,
+  description = zhTw.emptyState.defaultDescription,
+  actionLabel,
+  actionHref,
+} = Astro.props;
+const showAction = Boolean(actionLabel?.trim() && actionHref?.trim());
+---
+
+<div
+  role="status"
+  class="rounded-xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-10 text-center"
+>
+  <p class="text-base font-medium text-[var(--color-text)]">{title}</p>
+  {description && <p class="mt-2 text-sm text-[var(--color-text-muted)]">{description}</p>}
+  {showAction && (
+    <a
+      href={actionHref}
+      class="mt-4 inline-flex rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2 text-sm font-medium text-[var(--color-accent)] transition-colors hover:border-[var(--color-accent)]"
+    >
+      {actionLabel}
+    </a>
+  )}
+</div>

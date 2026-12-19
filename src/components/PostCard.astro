@@ -1,0 +1,43 @@
+---
+import { zhTw } from '../i18n/zh-tw';
+import {
+  formatPostDate,
+  formatPostIsoDate,
+  getPostHref,
+  type PostCardItem,
+} from '../lib/post-presentation';
+
+export interface Props {
+  post: PostCardItem;
+}
+
+const { post } = Astro.props;
+const href = getPostHref(post.id);
+const isoDate = formatPostIsoDate(post.data.date);
+const formattedDate = formatPostDate(post.data.date);
+const summary = post.data.description?.trim();
+---
+
+<article class="relative rounded-xl border border-[var(--color-border)] bg-[var(--color-bg)] p-5 transition-colors hover:border-[var(--color-accent)]">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-text-muted)]">
+    {isoDate && (
+      <time datetime={isoDate}>
+        <span class="sr-only">{zhTw.postCard.publishedAtLabel}：</span>
+        {formattedDate}
+      </time>
+    )}
+    <span class="inline-flex items-center rounded-full bg-[var(--color-surface)] px-2.5 py-0.5 font-medium text-[var(--color-text-muted)]">
+      <span class="sr-only">{zhTw.postCard.categoryLabel}：</span>
+      {post.data.category}
+    </span>
+  </div>
+  <h3 class="mt-2 text-lg font-semibold tracking-tight text-[var(--color-text)]">
+    <a
+      href={href}
+      class="rounded-sm transition-colors after:absolute after:inset-0 hover:text-[var(--color-accent)]"
+    >
+      {post.data.title}
+    </a>
+  </h3>
+  {summary && <p class="mt-2 text-sm leading-relaxed text-[var(--color-text-muted)]">{summary}</p>}
+</article>
