@@ -1,0 +1,44 @@
+---
+import { zhTw } from '../i18n/zh-tw';
+import type { PostCardItem } from '../lib/post-presentation';
+import { sliceLatestPosts } from '../lib/posts';
+import EmptyState from './EmptyState.astro';
+import PostCard from './PostCard.astro';
+
+export interface Props {
+  posts: readonly PostCardItem[];
+  limit?: number;
+}
+
+const { posts, limit = 5 } = Astro.props;
+const visiblePosts = sliceLatestPosts(posts, limit);
+---
+
+<section aria-labelledby="latest-posts-heading" class="space-y-6">
+  <div class="flex items-baseline justify-between gap-4 border-b border-[var(--color-border)] pb-3">
+    <h2
+      id="latest-posts-heading"
+      class="text-xl font-semibold tracking-tight text-[var(--color-text)]"
+    >
+      {zhTw.home.latestPostsHeading}
+    </h2>
+    <a
+      href="/posts"
+      class="shrink-0 rounded-sm text-sm font-medium text-[var(--color-accent)] transition-colors hover:underline"
+    >
+      {zhTw.home.viewAllPosts}
+    </a>
+  </div>
+
+  {visiblePosts.length === 0 ? (
+    <EmptyState title={zhTw.home.empty.title} description={zhTw.home.empty.description} />
+  ) : (
+    <ul class="space-y-4">
+      {visiblePosts.map((post) => (
+        <li>
+          <PostCard post={post} />
+        </li>
+      ))}
+    </ul>
+  )}
+</section>
