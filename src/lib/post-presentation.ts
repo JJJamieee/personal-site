@@ -9,15 +9,23 @@ export interface PostCardItem {
 }
 
 /**
- * 將文章 collection id（slug）正規化為文章內頁路徑 `/posts/<slug>`。
- * 會去除前後空白、多餘斜線與尾端 `/index`；若結果為空則回退至 `/posts`。
+ * 將文章 collection id（slug）正規化為路由可用的 slug。
+ * 會去除前後空白、多餘斜線與尾端 `/index`；若無有效內容則回傳空字串。
  */
-export function getPostHref(slug: string): string {
-  const normalized = slug
+export function normalizePostSlug(slug: string): string {
+  return slug
     .trim()
     .replace(/^\/+|\/+$/g, '')
     .replace(/\/index$/, '')
     .replace(/\/+$/g, '');
+}
+
+/**
+ * 將文章 collection id（slug）正規化為文章內頁路徑 `/posts/<slug>`。
+ * 若正規化後為空則回退至 `/posts`。
+ */
+export function getPostHref(slug: string): string {
+  const normalized = normalizePostSlug(slug);
 
   if (!normalized) {
     return '/posts';

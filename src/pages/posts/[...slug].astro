@@ -1,0 +1,28 @@
+---
+import { render } from 'astro:content';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { normalizePostSlug } from '../../lib/post-presentation';
+import { getPosts, type PostEntry } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.flatMap((post) => {
+    const slug = normalizePostSlug(post.id);
+    if (!slug) {
+      return [];
+    }
+    return [{ params: { slug }, props: { post } }];
+  });
+}
+
+export interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<PostLayout post={post} headings={headings}>
+  <Content />
+</PostLayout>

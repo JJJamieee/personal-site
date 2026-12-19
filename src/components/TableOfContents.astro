@@ -1,0 +1,57 @@
+---
+import { zhTw } from '../i18n/zh-tw';
+import { filterTocHeadings, type TocHeading } from '../lib/toc';
+
+export interface Props {
+  headings: readonly TocHeading[];
+}
+
+const { headings } = Astro.props;
+const tocItems = filterTocHeadings(headings);
+---
+
+{tocItems.length > 0 && (
+  <nav aria-label={zhTw.postDetail.toc.ariaLabel} data-toc>
+    <details
+      data-toc-details
+      class="group rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3"
+    >
+      <summary class="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-[var(--color-text)] [&::-webkit-details-marker]:hidden">
+        <span>{zhTw.postDetail.toc.title}</span>
+        <svg
+          aria-hidden="true"
+          class="h-4 w-4 text-[var(--color-text-muted)] transition-transform group-open:rotate-180"
+          viewBox="0 0 20 20"
+          fill="currentColor"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </summary>
+      <ol class="mt-3 space-y-1.5 border-t border-[var(--color-border)] pt-3 text-sm">
+        {tocItems.map((heading) => (
+          <li class={heading.depth === 3 ? 'pl-4' : ''}>
+            <a
+              href={`#${heading.slug}`}
+              class="block py-0.5 text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </details>
+  </nav>
+)}
+
+<script>
+  const tocDetails = document.querySelectorAll<HTMLDetailsElement>('[data-toc-details]');
+  if (tocDetails.length > 0 && window.matchMedia('(min-width: 1024px)').matches) {
+    for (const details of tocDetails) {
+      details.open = true;
+    }
+  }
+</script>

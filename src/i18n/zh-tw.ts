@@ -131,4 +131,15 @@ export const zhTw = {
     description: '你輸入的網址可能不存在、已經移動，或該文章尚未公開發佈。',
     backHome: '返回首頁',
   },
+  postDetail: {
+    backToPosts: '返回文章列表',
+    publishedAtLabel: '發佈日期',
+    categoryLabel: '主分類',
+    tagsLabel: '標籤',
+    draftBadge: '草稿預覽',
+    toc: {
+      title: '文章目錄',
+      ariaLabel: '文章目錄',
+    },
+  },
 } as const;
