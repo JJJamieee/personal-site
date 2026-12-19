@@ -55,9 +55,12 @@ const description = post.data.description?.trim() || undefined;
       </h1>
 
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[var(--color-text-muted)]">
-        <time datetime={isoDate} aria-label={zhTw.postDetail.publishedAtLabel}>
-          {displayDate}
-        </time>
+        {isoDate && (
+          <time datetime={isoDate}>
+            <span class="sr-only">{zhTw.postDetail.publishedAtLabel}：</span>
+            {displayDate}
+          </time>
+        )}
         <a
           href={categoryHref}
           data-post-category={post.data.category}

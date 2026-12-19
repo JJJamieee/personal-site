@@ -96,6 +96,9 @@ describe('post-detail components', () => {
     expect(html).toContain('<article');
     expect(html).toContain('測試文章標題');
     expect(html).toContain('datetime="2026-12-15"');
+    expect(html).not.toMatch(/<time[^>]*aria-label=/);
+    expect(html).toContain(`<span class="sr-only">${zhTw.postDetail.publishedAtLabel}：</span>`);
+    expect(html).toContain('2026-12-15');
     expect(html).toContain(`data-post-category="技術"`);
     expect(html).toContain('href="/posts?category=%E6%8A%80%E8%A1%93"');
     expect(html).toContain('data-post-tag="Astro"');

@@ -177,6 +177,11 @@ test.describe('文章內頁、TOC 目錄與 Markdown RWD 排版', () => {
     expect(summaryStyle.outlineStyle).not.toBe('none');
     expect(summaryStyle.outlineWidth).toBeGreaterThanOrEqual(2);
 
+    const details = page.locator('[data-toc-details]');
+    await expect(details).toHaveJSProperty('open', false);
+    await page.keyboard.press('Enter');
+    await expect(details).toHaveJSProperty('open', true);
+
     const firstTag = page.locator('[data-post-tag]').first();
     await firstTag.focus();
     await expect(firstTag).toBeFocused();
