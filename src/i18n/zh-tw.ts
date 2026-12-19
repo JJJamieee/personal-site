@@ -43,4 +43,29 @@ export const zhTw = {
     defaultTitle: '目前沒有內容',
     defaultDescription: '稍後再回來看看。',
   },
+  posts: {
+    seo: {
+      title: '文章',
+      description: '所有已發佈的技術筆記與開發隨筆，支援依主分類與標籤篩選瀏覽。',
+    },
+    heading: '文章',
+    intro: '記錄技術實踐、架構取捨與日常開發隨筆。',
+    listHeading: '文章列表',
+    filter: {
+      ariaLabel: '文章篩選',
+      categoryLabel: '主分類',
+      allCategories: '全部',
+      tagLabel: '標籤',
+      clearFilters: '清除篩選',
+    },
+    emptyAll: {
+      title: '目前還沒有已發佈的文章',
+      description: '新文章正在整理中，歡迎之後再回來看看。',
+    },
+    emptyFiltered: {
+      title: '找不到符合條件的文章',
+      description: '試著切換其他主分類或標籤，或清除篩選查看全部文章。',
+      resetAction: '清除篩選',
+    },
+  },
 } as const;

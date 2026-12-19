@@ -1,0 +1,55 @@
+---
+import { zhTw } from '../i18n/zh-tw';
+import { normalizePostTags } from '../lib/post-filter';
+import type { PostCardItem } from '../lib/post-presentation';
+import EmptyState from './EmptyState.astro';
+import FilterBar from './FilterBar.astro';
+import PostCard from './PostCard.astro';
+
+export interface PostListItem extends PostCardItem {
+  data: PostCardItem['data'] & {
+    tags?: readonly string[];
+  };
+}
+
+export interface Props {
+  posts: readonly PostListItem[];
+  categories: readonly string[];
+  tags: readonly string[];
+}
+
+const { posts, categories, tags } = Astro.props;
+---
+
+{posts.length === 0 ? (
+  <EmptyState title={zhTw.posts.emptyAll.title} description={zhTw.posts.emptyAll.description} />
+) : (
+  <div class="space-y-8">
+    <FilterBar categories={categories} tags={tags} />
+
+    <section aria-labelledby="posts-list-heading" class="space-y-4">
+      <h2 id="posts-list-heading" class="sr-only">
+        {zhTw.posts.listHeading}
+      </h2>
+      <ul data-posts-list class="space-y-4">
+        {posts.map((post) => (
+          <li
+            data-post-item
+            data-category={post.data.category.trim()}
+            data-tags={JSON.stringify(normalizePostTags(post.data.tags))}
+          >
+            <PostCard post={post} />
+          </li>
+        ))}
+      </ul>
+      <div data-posts-empty hidden>
+        <EmptyState
+          title={zhTw.posts.emptyFiltered.title}
+          description={zhTw.posts.emptyFiltered.description}
+          actionLabel={zhTw.posts.emptyFiltered.resetAction}
+          actionHref="/posts"
+        />
+      </div>
+    </section>
+  </div>
+)}

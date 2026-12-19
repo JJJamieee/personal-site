@@ -1,0 +1,148 @@
+---
+import PostsListSection from '../../components/PostsListSection.astro';
+import { zhTw } from '../../i18n/zh-tw';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { extractCategories, extractTags, getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+const categories = extractCategories(posts);
+const tags = extractTags(posts);
+---
+
+<BaseLayout title={zhTw.posts.seo.title} description={zhTw.posts.seo.description}>
+  <div class="space-y-8">
+    <section aria-labelledby="posts-heading" class="space-y-3">
+      <h1
+        id="posts-heading"
+        class="text-3xl font-bold tracking-tight text-[var(--color-text)] sm:text-4xl"
+      >
+        {zhTw.posts.heading}
+      </h1>
+      <p class="max-w-2xl leading-relaxed text-[var(--color-text-muted)]">{zhTw.posts.intro}</p>
+    </section>
+
+    <PostsListSection posts={posts} categories={categories} tags={tags} />
+  </div>
+</BaseLayout>
+
+<script>
+  import {
+    buildPostFilterQuery,
+    matchesPostFilter,
+    parsePostFilterQuery,
+    parsePostTagsDataset,
+    type PostFilterState,
+  } from '../../lib/post-filter';
+
+  const filterBar = document.querySelector<HTMLElement>('[data-filter-bar]');
+  const postsList = document.querySelector<HTMLElement>('[data-posts-list]');
+  const emptyContainer = document.querySelector<HTMLElement>('[data-posts-empty]');
+
+  if (filterBar && postsList && emptyContainer) {
+    const categoryButtons = Array.from(
+      filterBar.querySelectorAll<HTMLButtonElement>('[data-filter-category]'),
+    );
+    const tagButtons = Array.from(
+      filterBar.querySelectorAll<HTMLButtonElement>('[data-filter-tag]'),
+    );
+    const allCategoryButton = filterBar.querySelector<HTMLButtonElement>(
+      '[data-filter-category=""]',
+    );
+    const resetButton = filterBar.querySelector<HTMLButtonElement>('[data-filter-reset]');
+    const emptyResetLink = emptyContainer.querySelector<HTMLAnchorElement>('a[href="/posts"]');
+    const cachedPostItems = Array.from(
+      postsList.querySelectorAll<HTMLElement>('[data-post-item]'),
+    ).map((element) => ({
+      element,
+      meta: {
+        category: element.dataset.category ?? '',
+        tags: parsePostTagsDataset(element.dataset.tags),
+      },
+    }));
+
+    let state: PostFilterState = parsePostFilterQuery(window.location.search);
+
+    const applyFilter = (nextState: PostFilterState, syncUrl: boolean) => {
+      state = {
+        category: nextState.category.trim(),
+        tag: nextState.tag.trim(),
+      };
+
+      let visibleCount = 0;
+      for (const { element, meta } of cachedPostItems) {
+        const isMatch = matchesPostFilter(meta, state);
+        element.hidden = !isMatch;
+        if (isMatch) {
+          visibleCount += 1;
+        }
+      }
+
+      postsList.hidden = visibleCount === 0;
+      emptyContainer.hidden = visibleCount > 0;
+
+      for (const button of categoryButtons) {
+        const buttonCategory = button.dataset.filterCategory ?? '';
+        button.setAttribute('aria-pressed', String(buttonCategory === state.category));
+      }
+
+      for (const button of tagButtons) {
+        const buttonTag = button.dataset.filterTag ?? '';
+        button.setAttribute('aria-pressed', String(buttonTag !== '' && buttonTag === state.tag));
+      }
+
+      if (resetButton) {
+        resetButton.hidden = state.category === '' && state.tag === '';
+      }
+
+      if (syncUrl) {
+        const nextUrl = `${window.location.pathname}${buildPostFilterQuery(state)}${window.location.hash}`;
+        window.history.replaceState(null, '', nextUrl);
+      }
+    };
+
+    for (const button of categoryButtons) {
+      button.addEventListener('click', () => {
+        applyFilter(
+          {
+            category: button.dataset.filterCategory ?? '',
+            tag: state.tag,
+          },
+          true,
+        );
+      });
+    }
+
+    for (const button of tagButtons) {
+      button.addEventListener('click', () => {
+        const selectedTag = button.dataset.filterTag ?? '';
+        applyFilter(
+          {
+            category: state.category,
+            tag: state.tag === selectedTag ? '' : selectedTag,
+          },
+          true,
+        );
+      });
+    }
+
+    resetButton?.addEventListener('click', () => {
+      applyFilter({ category: '', tag: '' }, true);
+      allCategoryButton?.focus();
+    });
+
+    emptyResetLink?.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return;
+      }
+      event.preventDefault();
+      applyFilter({ category: '', tag: '' }, true);
+      allCategoryButton?.focus();
+    });
+
+    window.addEventListener('popstate', () => {
+      applyFilter(parsePostFilterQuery(window.location.search), false);
+    });
+
+    applyFilter(state, false);
+  }
+</script>
