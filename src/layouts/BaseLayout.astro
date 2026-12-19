@@ -14,7 +14,7 @@ export interface Props {
 }
 
 const { title, description, ogType, ogImage, canonicalPath } = Astro.props;
-const siteBase = Astro.site ?? Astro.url;
+const siteBase = Astro.site ?? new URL(Astro.url.origin);
 const seo = buildSeoMeta({
   title,
   description,
@@ -52,12 +52,16 @@ const seo = buildSeoMeta({
   <body class="flex min-h-screen flex-col antialiased">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[var(--color-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--color-accent)] focus:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[var(--color-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--color-accent)] focus:shadow-md"
     >
       {zhTw.a11y.skipToContent}
     </a>
     <Header currentPath={Astro.url.pathname} />
-    <main id="main-content" class="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:py-12">
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="mx-auto w-full max-w-3xl flex-1 px-4 py-10 focus:outline-none sm:py-12"
+    >
       <slot />
     </main>
     <Footer />

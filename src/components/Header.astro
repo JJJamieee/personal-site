@@ -24,7 +24,7 @@ const { currentPath = Astro.url.pathname } = Astro.props;
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 class:list={[
-                  'inline-flex rounded-md px-3 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]',
+                  'inline-flex rounded-md px-3 py-1.5 text-sm transition-colors',
                   isActive
                     ? 'bg-[var(--color-surface)] font-semibold text-[var(--color-accent)]'
                     : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-text)]',
