@@ -1,0 +1,41 @@
+---
+import { zhTw } from '../i18n/zh-tw';
+import { isNavItemActive } from '../lib/navigation';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = Astro.url.pathname } = Astro.props;
+---
+
+<header class="border-b border-[var(--color-border)] bg-[var(--color-bg)]">
+  <div class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-4">
+    <span class="text-base font-semibold tracking-tight text-[var(--color-text)]">
+      {zhTw.site.title}
+    </span>
+    <nav aria-label={zhTw.nav.ariaLabel}>
+      <ul class="flex items-center gap-1 sm:gap-2">
+        {zhTw.nav.items.map((item) => {
+          const isActive = isNavItemActive(currentPath, item.href);
+          return (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'inline-flex rounded-md px-3 py-1.5 text-sm transition-colors',
+                  isActive
+                    ? 'bg-[var(--color-surface)] font-semibold text-[var(--color-accent)]'
+                    : 'text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] hover:text-[var(--color-text)]',
+                ]}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  </div>
+</header>

@@ -1,26 +1,69 @@
 ---
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { zhTw } from '../i18n/zh-tw';
+import { buildSeoMeta, type OgType } from '../lib/seo';
 import '../styles/global.css';
 
-interface Props {
-  title: string;
-  description: string;
+export interface Props {
+  title?: string;
+  description?: string;
+  ogType?: OgType;
+  ogImage?: string;
+  canonicalPath?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, ogType, ogImage, canonicalPath } = Astro.props;
+const siteBase = Astro.site ?? new URL(Astro.url.origin);
+const seo = buildSeoMeta({
+  title,
+  description,
+  siteTitle: zhTw.site.title,
+  siteDescription: zhTw.site.description,
+  pathname: Astro.url.pathname,
+  siteBase,
+  ogType,
+  ogImage,
+  canonicalPath,
+});
 ---
 
 <!doctype html>
-<html lang="zh-Hant">
+<html lang={zhTw.site.lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={seo.canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{title}</title>
+    <meta property="og:title" content={seo.ogTitle} />
+    <meta property="og:description" content={seo.ogDescription} />
+    <meta property="og:type" content={seo.ogType} />
+    <meta property="og:url" content={seo.ogUrl} />
+    <meta property="og:image" content={seo.ogImage} />
+    <meta property="og:site_name" content={zhTw.site.title} />
+    <meta property="og:locale" content={zhTw.site.locale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={seo.ogTitle} />
+    <meta name="twitter:description" content={seo.ogDescription} />
+    <meta name="twitter:image" content={seo.ogImage} />
   </head>
-  <body class="min-h-screen antialiased">
-    <main class="mx-auto max-w-3xl px-4 py-12">
+  <body class="flex min-h-screen flex-col antialiased">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[var(--color-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-[var(--color-accent)] focus:shadow-md"
+    >
+      {zhTw.a11y.skipToContent}
+    </a>
+    <Header currentPath={Astro.url.pathname} />
+    <main
+      id="main-content"
+      tabindex="-1"
+      class="mx-auto w-full max-w-3xl flex-1 px-4 py-10 focus:outline-none sm:py-12"
+    >
       <slot />
     </main>
+    <Footer />
   </body>
 </html>
