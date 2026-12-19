@@ -1,0 +1,75 @@
+---
+import { zhTw } from '../i18n/zh-tw';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title={zhTw.about.seo.title} description={zhTw.about.seo.description}>
+  <div class="space-y-12">
+    <section aria-labelledby="about-heading" class="space-y-4">
+      <h1
+        id="about-heading"
+        class="text-3xl font-bold tracking-tight text-[var(--color-text)] sm:text-4xl"
+      >
+        {zhTw.about.heading}
+      </h1>
+      <div class="max-w-2xl space-y-4 leading-relaxed text-[var(--color-text-muted)]">
+        {zhTw.about.introParagraphs.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="about-expertise-heading" class="space-y-4">
+      <h2
+        id="about-expertise-heading"
+        class="text-2xl font-semibold tracking-tight text-[var(--color-text)]"
+      >
+        {zhTw.about.expertise.heading}
+      </h2>
+      <ul class="list-disc space-y-2 pl-5 leading-relaxed text-[var(--color-text-muted)]">
+        {zhTw.about.expertise.items.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section
+      aria-labelledby="about-collaboration-heading"
+      class="space-y-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-6"
+    >
+      <div class="space-y-3">
+        <h2
+          id="about-collaboration-heading"
+          class="text-2xl font-semibold tracking-tight text-[var(--color-text)]"
+        >
+          {zhTw.about.collaboration.heading}
+        </h2>
+        <p class="leading-relaxed text-[var(--color-text-muted)]">
+          {zhTw.about.collaboration.description}
+        </p>
+      </div>
+
+      <div class="space-y-3">
+        <h3 class="text-sm font-semibold text-[var(--color-text)]">{zhTw.about.contact.heading}</h3>
+        <ul aria-label={zhTw.about.contact.ariaLabel} class="space-y-2">
+          {zhTw.about.contact.items.map((item) => (
+            <li class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+              <span class="font-medium text-[var(--color-text)]">{item.label}</span>
+              <a
+                href={item.href}
+                target={item.external ? '_blank' : undefined}
+                rel={item.external ? 'noopener noreferrer' : undefined}
+                class="break-all text-[var(--color-accent)] underline underline-offset-4 transition-colors hover:opacity-80"
+              >
+                {item.value}
+                {item.external && (
+                  <span class="sr-only">{zhTw.about.contact.externalLinkHint}</span>
+                )}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

@@ -68,4 +68,67 @@ export const zhTw = {
       resetAction: '清除篩選',
     },
   },
+  about: {
+    seo: {
+      title: '關於',
+      description: '認識這位軟體工程師的技術背景、擅長領域，以及開放合作與接案的聯絡方式。',
+    },
+    heading: '關於我',
+    introParagraphs: [
+      '我是一名專注於 Web 應用開發與系統架構的軟體工程師，喜歡把複雜的問題拆解成簡單、好維護的結構，並在實務中持續累積型別安全與工程品質的經驗。',
+      '這個網站用來記錄我在技術實作、架構取捨與日常開發中的思考與隨筆，希望能留下清楚、可重用的筆記，也幫助遇到類似問題的開發者。',
+    ],
+    expertise: {
+      heading: '擅長領域',
+      items: [
+        'Web 前端與全端應用開發（TypeScript、現代瀏覽器與框架實踐）',
+        '系統架構設計、資料流規劃與型別安全建模',
+        '自動化測試（Unit / E2E）與 CI/CD 品質把關流程',
+        '靜態網站效能最佳化與無障礙（Accessibility）基礎實作',
+      ],
+    },
+    collaboration: {
+      heading: '開放合作／接案',
+      description:
+        '目前開放技術顧問、前端與全端開發合作，或中小型網站與產品原型建置。如果你有明確的想法或想交流技術議題，歡迎直接透過以下方式聯繫。',
+    },
+    contact: {
+      heading: '聯絡方式',
+      ariaLabel: '聯絡方式清單',
+      externalLinkHint: '（另開新分頁）',
+      items: [
+        {
+          key: 'email',
+          label: 'Email',
+          value: 'hello@example.com',
+          href: 'mailto:hello@example.com',
+          external: false,
+        },
+        {
+          key: 'github',
+          label: 'GitHub',
+          value: 'github.com/JJJamieee',
+          href: 'https://github.com/JJJamieee',
+          external: true,
+        },
+        {
+          key: 'linkedin',
+          label: 'LinkedIn',
+          value: 'linkedin.com/in/jamie-lin',
+          href: 'https://www.linkedin.com/in/jamie-lin',
+          external: true,
+        },
+      ],
+    },
+  },
+  notFound: {
+    seo: {
+      title: '找不到頁面',
+      description: '你造訪的頁面不存在或已被移除，請返回首頁繼續瀏覽。',
+    },
+    code: '404',
+    heading: '找不到這個頁面',
+    description: '你輸入的網址可能不存在、已經移動，或該文章尚未公開發佈。',
+    backHome: '返回首頁',
+  },
 } as const;
