@@ -1,0 +1,68 @@
+---
+import { zhTw } from '../i18n/zh-tw';
+
+export interface Props {
+  categories: readonly string[];
+  tags: readonly string[];
+}
+
+const { categories, tags } = Astro.props;
+const filterButtonClass =
+  'rounded-full border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1 text-sm text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)] aria-pressed:border-[var(--color-accent)] aria-pressed:bg-[var(--color-accent)] aria-pressed:text-white aria-pressed:hover:text-white';
+---
+
+<section
+  aria-label={zhTw.posts.filter.ariaLabel}
+  data-filter-bar
+  class="flex flex-col gap-4 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-5"
+>
+  <div class="space-y-2">
+    <p id="filter-category-label" class="text-xs font-medium text-[var(--color-text-muted)]">
+      {zhTw.posts.filter.categoryLabel}
+    </p>
+    <div role="group" aria-labelledby="filter-category-label" class="flex flex-wrap gap-2">
+      <button type="button" data-filter-category="" aria-pressed="true" class={filterButtonClass}>
+        {zhTw.posts.filter.allCategories}
+      </button>
+      {categories.map((category) => (
+        <button
+          type="button"
+          data-filter-category={category}
+          aria-pressed="false"
+          class={filterButtonClass}
+        >
+          {category}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  {tags.length > 0 && (
+    <div class="space-y-2">
+      <p id="filter-tag-label" class="text-xs font-medium text-[var(--color-text-muted)]">
+        {zhTw.posts.filter.tagLabel}
+      </p>
+      <div role="group" aria-labelledby="filter-tag-label" class="flex flex-wrap gap-2">
+        {tags.map((tag) => (
+          <button
+            type="button"
+            data-filter-tag={tag}
+            aria-pressed="false"
+            class={filterButtonClass}
+          >
+            {tag}
+          </button>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <button
+    type="button"
+    data-filter-reset
+    hidden
+    class="inline-flex w-fit items-center rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-1.5 text-sm font-medium text-[var(--color-accent)] transition-colors hover:border-[var(--color-accent)]"
+  >
+    {zhTw.posts.filter.clearFilters}
+  </button>
+</section>
