@@ -45,9 +45,20 @@ const tags = extractTags(posts);
     const tagButtons = Array.from(
       filterBar.querySelectorAll<HTMLButtonElement>('[data-filter-tag]'),
     );
+    const allCategoryButton = filterBar.querySelector<HTMLButtonElement>(
+      '[data-filter-category=""]',
+    );
     const resetButton = filterBar.querySelector<HTMLButtonElement>('[data-filter-reset]');
     const emptyResetLink = emptyContainer.querySelector<HTMLAnchorElement>('a[href="/posts"]');
-    const postItems = Array.from(postsList.querySelectorAll<HTMLElement>('[data-post-item]'));
+    const cachedPostItems = Array.from(
+      postsList.querySelectorAll<HTMLElement>('[data-post-item]'),
+    ).map((element) => ({
+      element,
+      meta: {
+        category: element.dataset.category ?? '',
+        tags: parsePostTagsDataset(element.dataset.tags),
+      },
+    }));
 
     let state: PostFilterState = parsePostFilterQuery(window.location.search);
 
@@ -58,15 +69,9 @@ const tags = extractTags(posts);
       };
 
       let visibleCount = 0;
-      for (const item of postItems) {
-        const isMatch = matchesPostFilter(
-          {
-            category: item.dataset.category ?? '',
-            tags: parsePostTagsDataset(item.dataset.tags),
-          },
-          state,
-        );
-        item.hidden = !isMatch;
+      for (const { element, meta } of cachedPostItems) {
+        const isMatch = matchesPostFilter(meta, state);
+        element.hidden = !isMatch;
         if (isMatch) {
           visibleCount += 1;
         }
@@ -122,11 +127,16 @@ const tags = extractTags(posts);
 
     resetButton?.addEventListener('click', () => {
       applyFilter({ category: '', tag: '' }, true);
+      allCategoryButton?.focus();
     });
 
     emptyResetLink?.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return;
+      }
       event.preventDefault();
       applyFilter({ category: '', tag: '' }, true);
+      allCategoryButton?.focus();
     });
 
     window.addEventListener('popstate', () => {

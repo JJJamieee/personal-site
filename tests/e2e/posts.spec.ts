@@ -128,6 +128,7 @@ test.describe('文章列表頁與主分類／標籤篩選', () => {
     await expect(page.locator('[data-posts-list]')).toBeVisible();
     await expect(page.locator('[data-post-item]:visible')).toHaveCount(totalCount);
     await expect(resetButton).toBeHidden();
+    await expect(page.locator('[data-filter-category=""]')).toBeFocused();
 
     expect(consoleErrors).toEqual([]);
     expect(pageErrors).toEqual([]);
