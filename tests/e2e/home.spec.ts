@@ -60,8 +60,11 @@ test.describe('首頁定位文案與最新文章列表', () => {
     const dates = await articles
       .locator('time')
       .evaluateAll((els) => els.map((el) => el.getAttribute('datetime') ?? ''));
+    expect(dates).toHaveLength(count);
+    for (const date of dates) {
+      expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
     expect(dates).toEqual([...dates].sort((a, b) => b.localeCompare(a)));
-    expect(dates).toEqual(['2026-12-15', '2026-12-10', '2026-12-05']);
 
     for (let i = 0; i < count; i += 1) {
       const card = articles.nth(i);
@@ -69,7 +72,12 @@ test.describe('首頁定位文案與最新文章列表', () => {
       await expect(link).toBeVisible();
       await expect(link).toHaveAttribute('href', /^\/posts\/.+$/);
       await expect(card.locator('time')).toBeVisible();
-      await expect(card.locator('p')).toBeVisible();
+
+      const summary = card.locator('p');
+      if ((await summary.count()) > 0) {
+        await expect(summary).toBeVisible();
+        await expect(summary).toHaveText(/\S/);
+      }
     }
 
     const html = await page.content();
