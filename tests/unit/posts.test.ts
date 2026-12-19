@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { postFrontmatterSchema } from '../../src/lib/post-schema';
 import {
   extractCategories,
@@ -140,6 +140,10 @@ describe('posts async query API', () => {
     mockGetCollection.mockResolvedValue(fixtures);
   });
 
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it('PROD（includeDrafts: false）會排除草稿並依日期由新到舊排序', async () => {
     const posts = await getPosts({ includeDrafts: false });
     expect(posts.map((p) => p.id)).toEqual(['tech-new', 'tech-mid', 'essay-old']);
@@ -150,13 +154,21 @@ describe('posts async query API', () => {
     expect(posts.map((p) => p.id)).toEqual(['draft-latest', 'tech-new', 'tech-mid', 'essay-old']);
   });
 
-  it('預設會跟隨 import.meta.env.DEV 判斷是否包含草稿', async () => {
+  it('未傳 options 且 import.meta.env.DEV 為 false 時會排除草稿', async () => {
+    vi.stubEnv('DEV', false);
     const defaultPosts = await getPosts();
-    if (import.meta.env.DEV) {
-      expect(defaultPosts.map((p) => p.id)).toContain('draft-latest');
-    } else {
-      expect(defaultPosts.map((p) => p.id)).not.toContain('draft-latest');
-    }
+    expect(defaultPosts.map((p) => p.id)).toEqual(['tech-new', 'tech-mid', 'essay-old']);
+  });
+
+  it('未傳 options 且 import.meta.env.DEV 為 true 時會保留草稿', async () => {
+    vi.stubEnv('DEV', true);
+    const defaultPosts = await getPosts();
+    expect(defaultPosts.map((p) => p.id)).toEqual([
+      'draft-latest',
+      'tech-new',
+      'tech-mid',
+      'essay-old',
+    ]);
   });
 
   it('getLatestPosts 會遵守草稿過濾並依 N 截斷', async () => {
@@ -233,6 +245,17 @@ describe('postFrontmatterSchema', () => {
     expect(parsed.draft).toBe(false);
   });
 
+  it('含前後空白的 ISO 日期字串會 trim 並轉為 UTC 午夜', () => {
+    const parsed = postFrontmatterSchema.parse({
+      title: '含空白日期',
+      date: ' 2026-12-15 ',
+      category: '技術',
+    });
+
+    expect(parsed.date).toBeInstanceOf(Date);
+    expect(parsed.date.toISOString()).toBe('2026-12-15T00:00:00.000Z');
+  });
+
   it.each(['title', 'date', 'category'] as const)('缺少必填欄位 %s 時應報錯', (field) => {
     const valid: Record<string, unknown> = {
       title: '合法標題',
@@ -251,6 +274,10 @@ describe('postFrontmatterSchema', () => {
     ['空分類', { title: '標題', date: '2026-12-15', category: '' }],
     ['純空白分類', { title: '標題', date: '2026-12-15', category: '   ' }],
     ['無效日期字串', { title: '標題', date: 'not-a-date', category: '技術' }],
+    ['寬鬆非標準日期字串', { title: '標題', date: 'abc 1', category: '技術' }],
+    ['不存在的日期', { title: '標題', date: '2026-02-30', category: '技術' }],
+    ['斜線日期格式', { title: '標題', date: '2026/12/15', category: '技術' }],
+    ['Invalid Date 物件', { title: '標題', date: new Date('invalid'), category: '技術' }],
     ['空日期字串', { title: '標題', date: '', category: '技術' }],
     ['純空白日期字串', { title: '標題', date: '   ', category: '技術' }],
     ['null 日期', { title: '標題', date: null, category: '技術' }],

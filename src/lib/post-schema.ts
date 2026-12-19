@@ -2,18 +2,18 @@ import { z } from 'astro/zod';
 
 /**
  * 嚴格的發佈日期驗證：
- * - 接受有效 Date 物件（如 YAML 轉譯後的日期）或非空日期字串（如 "2026-12-15"）
- * - 拒絕缺漏值、null、空字串、純空白字串與無效日期格式（如 "not-a-date"）
+ * - 接受有效 Date 物件（如 YAML 轉譯後的日期）或嚴格 ISO 日期字串（`YYYY-MM-DD`，允許前後空白）
+ * - 字串統一轉為 UTC 午夜 `Date`，避免非 UTC 時區產生日期偏移
+ * - 拒絕缺漏值、null、空字串、純空白字串、Invalid Date、斜線格式與不存在的日期（如 "2026-02-30"）
  */
-export const postDateSchema = z.preprocess((value) => {
-  if (value instanceof Date) {
-    return value;
-  }
-  if (typeof value === 'string' && value.trim().length > 0) {
-    return new Date(value);
-  }
-  return value;
-}, z.date());
+export const postDateSchema = z.union([
+  z.date(),
+  z
+    .string()
+    .trim()
+    .pipe(z.iso.date())
+    .transform((value) => new Date(`${value}T00:00:00.000Z`)),
+]);
 
 /**
  * 文章 Frontmatter 單一真相來源 Schema。
