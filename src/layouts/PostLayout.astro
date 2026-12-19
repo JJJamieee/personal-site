@@ -1,0 +1,102 @@
+---
+import TableOfContents from '../components/TableOfContents.astro';
+import { zhTw } from '../i18n/zh-tw';
+import { buildPostFilterQuery, normalizePostTags } from '../lib/post-filter';
+import { formatPostDate, formatPostIsoDate, getPostHref } from '../lib/post-presentation';
+import type { TocHeading } from '../lib/toc';
+import BaseLayout from './BaseLayout.astro';
+
+export interface PostLayoutData {
+  id: string;
+  data: {
+    title: string;
+    date: Date;
+    category: string;
+    tags?: readonly string[];
+    description?: string;
+    draft?: boolean;
+  };
+}
+
+export interface Props {
+  post: PostLayoutData;
+  headings?: readonly TocHeading[];
+}
+
+const { post, headings = [] } = Astro.props;
+const isoDate = formatPostIsoDate(post.data.date);
+const displayDate = formatPostDate(post.data.date);
+const tags = normalizePostTags(post.data.tags);
+const categoryHref = `/posts${buildPostFilterQuery({ category: post.data.category, tag: '' })}`;
+const canonicalPath = getPostHref(post.id);
+const description = post.data.description?.trim() || undefined;
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={description}
+  ogType="article"
+  canonicalPath={canonicalPath}
+>
+  <article class="min-w-0 space-y-8">
+    <div>
+      <a
+        href="/posts"
+        class="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-accent)]"
+      >
+        <span aria-hidden="true">←</span>
+        <span>{zhTw.postDetail.backToPosts}</span>
+      </a>
+    </div>
+
+    <header class="space-y-4 border-b border-[var(--color-border)] pb-6">
+      <h1 class="text-3xl font-bold tracking-tight text-[var(--color-text)] sm:text-4xl">
+        {post.data.title}
+      </h1>
+
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[var(--color-text-muted)]">
+        {isoDate && (
+          <time datetime={isoDate}>
+            <span class="sr-only">{zhTw.postDetail.publishedAtLabel}：</span>
+            {displayDate}
+          </time>
+        )}
+        <a
+          href={categoryHref}
+          data-post-category={post.data.category}
+          aria-label={`${zhTw.postDetail.categoryLabel}：${post.data.category}`}
+          class="rounded-full bg-[var(--color-surface)] px-2.5 py-0.5 text-xs font-medium text-[var(--color-text)] ring-1 ring-[var(--color-border)] transition-colors hover:text-[var(--color-accent)]"
+        >
+          {post.data.category}
+        </a>
+        {post.data.draft && (
+          <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+            {zhTw.postDetail.draftBadge}
+          </span>
+        )}
+      </div>
+
+      {tags.length > 0 && (
+        <ul class="flex flex-wrap gap-2" aria-label={zhTw.postDetail.tagsLabel}>
+          {tags.map((tag) => (
+            <li>
+              <a
+                href={`/posts${buildPostFilterQuery({ category: '', tag })}`}
+                data-post-tag={tag}
+                class="inline-block rounded-md border border-[var(--color-border)] bg-[var(--color-bg)] px-2.5 py-0.5 text-xs text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
+              >
+                #{tag}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    <TableOfContents headings={headings} />
+
+    <div class="prose post-prose max-w-none min-w-0">
+      <slot />
+    </div>
+  </article>
+</BaseLayout>
